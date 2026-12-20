@@ -135,7 +135,7 @@
 
       var badge = document.createElement('img');
       badge.className = 'footer-partner__badge';
-      badge.src = '/assets/celoht-logo.png';
+      badge.src = '/assets/celoht-logo.webp';
       badge.alt = 'CeloHT official logo';
       badge.width = 48;
       badge.height = 48;

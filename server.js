@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const PORT = Number(process.env.PORT || 10000);
 const DEFAULT_RECIPIENT = process.env.FRECLEAN_REQUEST_RECIPIENT || 'freclean7@gmail.com';
@@ -160,6 +161,7 @@ function contentTypeFor(filePath) {
     '.txt': 'text/plain; charset=utf-8',
     '.webmanifest': 'application/manifest+json; charset=utf-8',
     '.pdf': 'application/pdf',
+    '.webp': 'image/webp',
   };
   return mimeTypes[extension] || 'application/octet-stream';
 }
@@ -181,7 +183,7 @@ function resolveStaticFilePath(requestPath) {
   return candidate;
 }
 
-function serveStaticFile(response, requestPath) {
+function serveStaticFile(request, response, requestPath) {
   const filePath = resolveStaticFilePath(requestPath);
   if (!filePath) {
     response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -202,12 +204,43 @@ function serveStaticFile(response, requestPath) {
   }
 
   const contentType = contentTypeFor(resolvedPath);
-  const body = fs.readFileSync(resolvedPath);
-  response.writeHead(200, {
+  let body = fs.readFileSync(resolvedPath);
+  const relativePath = path.relative(__dirname, resolvedPath).replace(/\\/g, '/');
+  const isAsset = relativePath.startsWith('assets/');
+  const cacheControl = isAsset
+    ? 'public, max-age=86400, must-revalidate'
+    : contentType.startsWith('text/html')
+      ? 'public, max-age=0, must-revalidate'
+      : 'public, max-age=3600';
+  const etag = `"${crypto.createHash('sha256').update(body).digest('base64url')}"`;
+  const headers = {
     'Content-Type': contentType,
-    'Cache-Control': 'public, max-age=3600',
-  });
-  response.end(body);
+    'Cache-Control': cacheControl,
+    ETag: etag,
+  };
+
+  if (request.headers['if-none-match'] === etag) {
+    response.writeHead(304, headers);
+    response.end();
+    return;
+  }
+
+  if (/^(text\/|application\/(javascript|json|manifest\+json|xml))/.test(contentType)) {
+    headers.Vary = 'Accept-Encoding';
+  }
+
+  if (/gzip/.test(request.headers['accept-encoding'] || '') && body.length >= 1024) {
+    body = zlib.gzipSync(body, { level: 6 });
+    headers['Content-Encoding'] = 'gzip';
+  }
+
+  headers['Content-Length'] = body.length;
+  response.writeHead(200, headers);
+  if (request.method === 'HEAD') {
+    response.end();
+  } else {
+    response.end(body);
+  }
 }
 
 async function deliverEmail({ name, email, message, submittedAt, type }) {
@@ -265,7 +298,7 @@ async function handleRequest(request, response) {
     const requestPath = request.url || '/';
     const pathname = requestPath.split('?')[0];
     if (pathname === '/' || pathname === '/index.html' || !pathname.startsWith('/api/')) {
-      serveStaticFile(response, pathname);
+      serveStaticFile(request, response, pathname);
       return;
     }
   }
