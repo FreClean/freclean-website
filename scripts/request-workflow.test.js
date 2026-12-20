@@ -220,14 +220,14 @@ test('About page includes the verified company profile, distinct programs and ex
   assert.match(press, /<a href="\.\.\/assets\/johnny-dubic-official-press-photo-01\.jpg" download="johnny-dubic-official-press-photo-01\.jpg"[^>]*><img class="press-founder-photo"/);
   assert.match(press, /property="og:image" content="https:\/\/freclean\.com\/assets\/johnny-dubic-official-press-photo-01\.jpg"/);
   assert.match(press, /alt="Official FreClean logo"/);
-  assert.match(press, /src="\.\.\/assets\/FreClean-logo\.png"/);
-  assert.match(press, /src="\.\.\/assets\/logo-landscape-2\.png"/);
-  assert.match(press, /src="\.\.\/assets\/catalog-portrait-3\.png"/);
-  assert.match(press, /src="\.\.\/assets\/catalog-portrait-5\.png"/);
+  assert.match(press, /src="\.\.\/assets\/FreClean-logo\.webp"/);
+  assert.match(press, /src="\.\.\/assets\/logo-landscape-2\.webp"/);
+  assert.match(press, /src="\.\.\/assets\/catalog-portrait-3\.webp"/);
+  assert.match(press, /src="\.\.\/assets\/catalog-portrait-5\.webp"/);
   assert.match(press, /href="mailto:freclean7@gmail\.com\?subject=FreClean%20media%20assets%20request"/);
   assert.doesNotMatch(press, /coming soon|about\/#brand-assets/i);
   assert.doesNotMatch(press, /accessible digital commerce|locally developed cleaning products/i);
-  for (const asset of ['FreClean-logo.png', 'logo-landscape-2.png', 'catalog-portrait-3.png', 'catalog-portrait-5.png']) {
+  for (const asset of ['FreClean-logo.webp', 'logo-landscape-2.webp', 'catalog-portrait-3.webp', 'catalog-portrait-5.webp']) {
     assert.ok(fs.existsSync(path.join(root, 'assets', asset)), `Press image ${asset} exists`);
   }
 });
