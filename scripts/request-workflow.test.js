@@ -343,7 +343,7 @@ test('bracelet uses the shared catalog card and keeps its fixed price, size and 
   assert.equal(bracelet.price.display, '$14.99 USD');
   assert.deepEqual(bracelet.availableSizes, ['Standard size']);
   assert.equal(bracelet.status, 'Available');
-  assert.equal(bracelet.image, 'assets/freclean-bracelet.png');
+  assert.equal(bracelet.image, 'assets/freclean-bracelet.webp');
   assert.equal(bracelet.imageAlt, 'FreClean branded bracelet');
   assert.equal(bracelet.description, 'A simple FreClean-branded bracelet designed for everyday wear and brand supporters.');
   assert.ok(fs.existsSync(path.join(root, bracelet.image)));
@@ -427,7 +427,7 @@ test('accessory catalog renders the bracelet image and enquiry from structured p
   assert.equal(heading.textContent, 'Accessories');
   assert.equal(productList.parentElement.attributes.hidden, undefined);
   const [card] = productList.children;
-  assert.equal(card.image.src, '../assets/freclean-bracelet.png');
+  assert.equal(card.image.src, '../assets/freclean-bracelet.webp');
   assert.equal(card.image.alt, 'FreClean branded bracelet');
   assert.equal(card.fields.name.textContent, 'FreClean Bracelet');
   assert.equal(card.fields.category.textContent, 'Accessories');
